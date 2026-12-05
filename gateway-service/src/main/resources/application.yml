@@ -3,6 +3,11 @@ server:
 spring:
   application:
     name: gateway-service
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWK_URI:http://localhost:8180/realms/ecom-realm/protocol/openid-connect/certs}
   cloud:
     gateway:
       discovery:
