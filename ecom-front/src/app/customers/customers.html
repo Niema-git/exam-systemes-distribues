@@ -1,0 +1,17 @@
+<h2>Clients</h2>
+<form (ngSubmit)="save()">
+  <input name="name" [(ngModel)]="form.name" placeholder="Nom" required>
+  <input name="address" [(ngModel)]="form.address" placeholder="Adresse">
+  <input name="email" [(ngModel)]="form.email" placeholder="Email" required>
+  <input name="phone" [(ngModel)]="form.phone" placeholder="Téléphone">
+  <button type="submit">Ajouter</button>
+</form>
+@if (error()) { <p class="error">{{ error() }}</p> }
+<table>
+  <thead><tr><th>ID</th><th>Nom</th><th>Adresse</th><th>Email</th><th>Téléphone</th></tr></thead>
+  <tbody>
+    @for (c of customers(); track c.id) {
+      <tr><td>{{ c.id }}</td><td>{{ c.name }}</td><td>{{ c.address }}</td><td>{{ c.email }}</td><td>{{ c.phone }}</td></tr>
+    }
+  </tbody>
+</table>

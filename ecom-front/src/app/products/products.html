@@ -1,0 +1,30 @@
+<h2>Produits</h2>
+<form (ngSubmit)="saveCategory()">
+  <b>Catégorie :</b>
+  <input name="cname" [(ngModel)]="categoryForm.name" placeholder="Nom" required>
+  <input name="cdesc" [(ngModel)]="categoryForm.description" placeholder="Description">
+  <button type="submit">Ajouter la catégorie</button>
+</form>
+<form (ngSubmit)="saveProduct()">
+  <b>Produit :</b>
+  <input name="pname" [(ngModel)]="productForm.name" placeholder="Nom" required>
+  <input name="price" type="number" [(ngModel)]="productForm.price" placeholder="Prix">
+  <input name="quantity" type="number" [(ngModel)]="productForm.quantity" placeholder="Quantité">
+  <select name="category" [(ngModel)]="productForm.categoryId">
+    <option value="">Catégorie</option>
+    @for (c of categories(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+  </select>
+  <button type="submit">Ajouter le produit</button>
+</form>
+@if (error()) { <p class="error">{{ error() }}</p> }
+<table>
+  <thead><tr><th>Nom</th><th>Prix</th><th>Stock</th><th>État</th><th>Catégorie</th></tr></thead>
+  <tbody>
+    @for (p of products(); track p.id) {
+      <tr>
+        <td>{{ p.name }}</td><td>{{ p.price }}</td><td>{{ p.quantity }}</td>
+        <td><span class="badge">{{ p.state }}</span></td><td>{{ p.category?.name }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

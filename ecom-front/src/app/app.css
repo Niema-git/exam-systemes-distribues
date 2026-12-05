@@ -1,0 +1,6 @@
+.navbar { display: flex; gap: 1.5rem; align-items: center; padding: .8rem 2rem; background: #1f3a5f; }
+.navbar a { color: #dfe7f1; text-decoration: none; cursor: pointer; }
+.navbar a.active { color: #fff; font-weight: 600; border-bottom: 2px solid #fff; }
+.brand { color: #fff; font-weight: 700; font-size: 1.2rem; margin-right: 1rem; }
+.spacer { flex: 1; }
+.container { padding: 1.5rem 2rem; }
