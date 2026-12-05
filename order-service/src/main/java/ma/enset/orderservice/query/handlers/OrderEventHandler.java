@@ -5,15 +5,26 @@ import ma.enset.orderservice.events.OrderStatusUpdatedEvent;
 import ma.enset.orderservice.query.entities.Order;
 import ma.enset.orderservice.query.entities.OrderLine;
 import ma.enset.orderservice.query.repositories.OrderRepository;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.axonframework.eventhandling.EventHandler;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
+
+import java.util.Map;
 
 @Component
 public class OrderEventHandler {
+    public static final String ORDERS_TOPIC = "orders";
     private final OrderRepository orderRepository;
+    private final KafkaTemplate<String, String> kafkaTemplate;
+    private final ObjectMapper objectMapper;
 
-    public OrderEventHandler(OrderRepository orderRepository) {
+    public OrderEventHandler(OrderRepository orderRepository, KafkaTemplate<String, String> kafkaTemplate,
+                             ObjectMapper objectMapper) {
         this.orderRepository = orderRepository;
+        this.kafkaTemplate = kafkaTemplate;
+        this.objectMapper = objectMapper;
     }
 
     @EventHandler
@@ -34,6 +45,20 @@ public class OrderEventHandler {
                 .order(order)
                 .build()));
         orderRepository.save(order);
+        publish(order);
+    }
+
+    private void publish(Order order) {
+        try {
+            String message = objectMapper.writeValueAsString(Map.of(
+                    "orderId", order.getId(),
+                    "customerId", order.getCustomerId(),
+                    "total", order.getTotal(),
+                    "date", order.getOrderDate().getTime()));
+            kafkaTemplate.send(ORDERS_TOPIC, order.getId(), message);
+        } catch (JsonProcessingException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     @EventHandler
