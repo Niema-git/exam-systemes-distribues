@@ -58,5 +58,122 @@ services:
     volumes:
       - ./keycloak:/opt/keycloak/data/import
 
+  discovery-service:
+    build: ./discovery-service
+    container_name: discovery-service
+    ports:
+      - "8761:8761"
+    restart: on-failure
+    profiles: ["apps"]
+
+  config-service:
+    build: ./config-service
+    container_name: config-service
+    ports:
+      - "9999:9999"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      CONFIG_REPO: file:/config-repo/
+    volumes:
+      - ./config-repo:/config-repo
+    depends_on:
+      - discovery-service
+    restart: on-failure
+    profiles: ["apps"]
+
+  customer-service:
+    build: ./customer-service
+    container_name: customer-service
+    ports:
+      - "8081:8081"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      CONFIG_URL: http://config-service:9999
+      AXON_SERVER: axonserver:8124
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+    depends_on:
+      - config-service
+      - axonserver
+      - mysql
+    restart: on-failure
+    profiles: ["apps"]
+
+  inventory-service:
+    build: ./inventory-service
+    container_name: inventory-service
+    ports:
+      - "8082:8082"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      CONFIG_URL: http://config-service:9999
+      AXON_SERVER: axonserver:8124
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+    depends_on:
+      - config-service
+      - axonserver
+      - mysql
+    restart: on-failure
+    profiles: ["apps"]
+
+  order-service:
+    build: ./order-service
+    container_name: order-service
+    ports:
+      - "8083:8083"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      CONFIG_URL: http://config-service:9999
+      AXON_SERVER: axonserver:8124
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - config-service
+      - axonserver
+      - mysql
+      - kafka
+    restart: on-failure
+    profiles: ["apps"]
+
+  analytics-service:
+    build: ./analytics-service
+    container_name: analytics-service
+    ports:
+      - "8084:8084"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      CONFIG_URL: http://config-service:9999
+      KAFKA_BROKERS: kafka:29092
+    depends_on:
+      - config-service
+      - kafka
+    restart: on-failure
+    profiles: ["apps"]
+
+  gateway-service:
+    build: ./gateway-service
+    container_name: gateway-service
+    ports:
+      - "8888:8888"
+    environment:
+      EUREKA_URL: http://discovery-service:8761/eureka
+      KEYCLOAK_JWK_URI: http://keycloak:8080/realms/ecom-realm/protocol/openid-connect/certs
+    depends_on:
+      - discovery-service
+      - keycloak
+    restart: on-failure
+    profiles: ["apps"]
+
+  ecom-front:
+    build: ./ecom-front
+    container_name: ecom-front
+    ports:
+      - "4200:80"
+    depends_on:
+      - gateway-service
+    profiles: ["apps"]
+
 volumes:
   mysql_data:
