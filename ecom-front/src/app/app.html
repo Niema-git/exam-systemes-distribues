@@ -4,6 +4,9 @@
   <a routerLink="/products" routerLinkActive="active">Produits</a>
   <a routerLink="/orders" routerLinkActive="active">Commandes</a>
   <a routerLink="/analytics" routerLinkActive="active">Analytics</a>
+  <span class="spacer"></span>
+  <span class="user">{{ username }}</span>
+  <a (click)="logout()">Déconnexion</a>
 </nav>
 <main class="container">
   <router-outlet />
