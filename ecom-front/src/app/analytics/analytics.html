@@ -1,0 +1,11 @@
+<h2>Analyse en temps réel (fenêtre de 5 secondes)</h2>
+<div class="cards">
+  <div class="card"><span>Nombre de commandes</span><b>{{ count() }}</b></div>
+  <div class="card"><span>Total des commandes</span><b>{{ total() | number:'1.2-2' }}</b></div>
+</div>
+<svg class="chart" viewBox="0 0 600 200" preserveAspectRatio="none">
+  @for (h of history(); track $index) {
+    <rect [attr.x]="$index * 20" [attr.y]="200 - (h.total / maxTotal()) * 190" width="16"
+          [attr.height]="(h.total / maxTotal()) * 190" fill="#1f3a5f"></rect>
+  }
+</svg>

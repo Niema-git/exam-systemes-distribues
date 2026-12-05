@@ -1,0 +1,42 @@
+<h2>Commandes</h2>
+<form (ngSubmit)="save()">
+  <select name="customer" [(ngModel)]="form.customerId" required>
+    <option value="">Client</option>
+    @for (c of customers(); track c.id) { <option [value]="c.id">{{ c.name }}</option> }
+  </select>
+  <input name="deliveryDate" type="date" [(ngModel)]="form.deliveryDate">
+  <input name="deliveryAddress" [(ngModel)]="form.deliveryAddress" placeholder="Adresse de livraison">
+  <select name="product" [(ngModel)]="form.productId" required>
+    <option value="">Produit</option>
+    @for (p of products(); track p.id) { <option [value]="p.id">{{ p.name }} ({{ p.price }})</option> }
+  </select>
+  <input name="quantity" type="number" min="1" [(ngModel)]="form.quantity" placeholder="Quantité">
+  <input name="discount" type="number" min="0" max="100" [(ngModel)]="form.discount" placeholder="Remise %">
+  <button type="submit">Commander</button>
+</form>
+@if (error()) { <p class="error">{{ error() }}</p> }
+<table>
+  <thead><tr><th>Date</th><th>Client</th><th>Livraison</th><th>Lignes</th><th>Total</th><th>Statut</th><th>Changer le statut</th></tr></thead>
+  <tbody>
+    @for (o of orders(); track o.id) {
+      <tr>
+        <td>{{ o.orderDate | date:'dd/MM/yyyy HH:mm' }}</td>
+        <td>{{ customerName(o.customerId) }}</td>
+        <td>{{ o.deliveryDate | date:'dd/MM/yyyy' }} - {{ o.deliveryAddress }}</td>
+        <td>
+          @for (l of o.lines; track l.id) {
+            <div>{{ productName(l.productId) }} x{{ l.quantity }} ({{ l.discount }}%)</div>
+          }
+        </td>
+        <td>{{ o.total | number:'1.2-2' }}</td>
+        <td><span class="badge">{{ o.status }}</span></td>
+        <td>
+          <select #s>
+            @for (st of statuses; track st) { <option [value]="st">{{ st }}</option> }
+          </select>
+          <button class="secondary" (click)="changeStatus(o, s.value)">OK</button>
+        </td>
+      </tr>
+    }
+  </tbody>
+</table>
