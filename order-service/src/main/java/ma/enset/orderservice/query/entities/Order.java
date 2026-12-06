@@ -25,6 +25,10 @@ public class Order {
     @Builder.Default
     private List<OrderLine> lines = new ArrayList<>();
 
+    public List<OrderLine> getLines() {
+        return lines == null ? null : new ArrayList<>(lines);
+    }
+
     @JsonProperty(access = JsonProperty.Access.READ_ONLY)
     public double getTotal() {
         return lines.stream().mapToDouble(OrderLine::getAmount).sum();

@@ -11,6 +11,8 @@ import org.axonframework.eventhandling.EventHandler;
 import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -37,13 +39,15 @@ public class OrderEventHandler {
                 .deliveryAddress(event.getDeliveryAddress())
                 .status(event.getStatus())
                 .build();
-        event.getLines().forEach(line -> order.getLines().add(OrderLine.builder()
+        List<OrderLine> lines = new ArrayList<>();
+        event.getLines().forEach(line -> lines.add(OrderLine.builder()
                 .productId(line.getProductId())
                 .quantity(line.getQuantity())
                 .unitPrice(line.getUnitPrice())
                 .discount(line.getDiscount())
                 .order(order)
                 .build()));
+        order.setLines(lines);
         orderRepository.save(order);
         publish(order);
     }
